@@ -1,0 +1,296 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Task Manager</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #101827;
+            color: white;
+            padding: 40px 20px;
+        }
+
+        .container {
+            max-width: 700px;
+            margin: auto;
+            background: #1c2738;
+            padding: 30px;
+            border-radius: 16px;
+        }
+
+        h1 {
+            margin-top: 0;
+        }
+
+        .form {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 25px;
+        }
+
+        input {
+            flex: 1;
+            min-width: 0;
+            padding: 12px;
+            border-radius: 8px;
+            border: none;
+            font-size: 16px;
+        }
+
+        button {
+            border: none;
+            border-radius: 8px;
+            padding: 10px 14px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .add {
+            background: #4f8cff;
+            color: white;
+        }
+
+        .edit {
+            background: #f0ad4e;
+            color: black;
+        }
+
+        .delete {
+            background: #e74c3c;
+            color: white;
+        }
+
+        li {
+            list-style: none;
+            background: #29374c;
+            padding: 14px;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .task-title {
+            overflow-wrap: anywhere;
+        }
+
+        .actions {
+            display: flex;
+            gap: 8px;
+            flex-shrink: 0;
+        }
+
+        #message {
+            margin-bottom: 15px;
+            color: #a9c7ff;
+        }
+
+        ul {
+            padding: 0;
+        }
+
+        @media (max-width: 480px) {
+            .form {
+                flex-direction: column;
+            }
+
+            li {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h1>📝 Task Manager</h1>
+        <p>Управляй своими задачами</p>
+
+        <form class="form" id="form">
+            <input
+                type="text"
+                id="title"
+                placeholder="Введите новую задачу..."
+                maxlength="200"
+                required
+            >
+            <button class="add" type="submit">Добавить</button>
+        </form>
+
+        <div id="message"></div>
+
+        <ul id="list"></ul>
+    </div>
+
+    <script>
+        const API = "/api/tasks";
+
+        const list = document.getElementById("list");
+        const form = document.getElementById("form");
+        const input = document.getElementById("title");
+        const message = document.getElementById("message");
+
+        function showMessage(text) {
+            message.textContent = text;
+        }
+
+        async function loadTasks() {
+            try {
+                const response = await fetch(API);
+
+                if (!response.ok) {
+                    throw new Error("Ошибка загрузки");
+                }
+
+                const tasks = await response.json();
+
+                list.innerHTML = "";
+
+                tasks.forEach(function(task) {
+                    const li = document.createElement("li");
+
+                    const title = document.createElement("span");
+                    title.className = "task-title";
+                    title.textContent = task.title;
+
+                    const actions = document.createElement("div");
+                    actions.className = "actions";
+
+                    const edit = document.createElement("button");
+                    edit.textContent = "✏️ Изменить";
+                    edit.className = "edit";
+
+                    edit.onclick = async function() {
+                        const newTitle = prompt(
+                            "Новое название задачи:",
+                            task.title
+                        );
+
+                        if (newTitle === null || !newTitle.trim()) {
+                            return;
+                        }
+
+                        try {
+                            const response = await fetch(API + "/" + task.id, {
+                                method: "PUT",
+                                headers: {
+                                    "Content-Type": "application/json"
+                                },
+                                body: JSON.stringify({
+                                    title: newTitle.trim()
+                                })
+                            });
+
+                            const result = await response.json();
+
+                            if (!response.ok) {
+                                showMessage(result.error || "Ошибка изменения");
+                                return;
+                            }
+
+                            showMessage("Задача изменена!");
+                            await loadTasks();
+                        } catch (error) {
+                            showMessage("Не удалось изменить задачу");
+                        }
+                    };
+
+                    const del = document.createElement("button");
+                    del.textContent = "🗑 Удалить";
+                    del.className = "delete";
+
+                    del.onclick = async function() {
+                        if (!confirm("Удалить эту задачу?")) {
+                            return;
+                        }
+
+                        try {
+                            const response = await fetch(API + "/" + task.id, {
+                                method: "DELETE"
+                            });
+
+                            const result = await response.json();
+
+                            if (!response.ok) {
+                                showMessage(result.error || "Ошибка удаления");
+                                return;
+                            }
+
+                            showMessage("Задача удалена!");
+                            await loadTasks();
+                        } catch (error) {
+                            showMessage("Не удалось удалить задачу");
+                        }
+                    };
+
+                    actions.appendChild(edit);
+                    actions.appendChild(del);
+
+                    li.appendChild(title);
+                    li.appendChild(actions);
+
+                    list.appendChild(li);
+                });
+
+                if (tasks.length === 0) {
+                    const empty = document.createElement("li");
+                    empty.textContent = "Задач пока нет";
+                    list.appendChild(empty);
+                }
+
+            } catch (error) {
+                showMessage("Ошибка загрузки задач. Проверь сервер.");
+            }
+        }
+
+        form.onsubmit = async function(event) {
+            event.preventDefault();
+
+            const title = input.value.trim();
+
+            if (!title) {
+                showMessage("Введите название задачи");
+                return;
+            }
+
+            try {
+                const response = await fetch(API, {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({ title: title })
+                });
+
+                const result = await response.json();
+
+                if (!response.ok) {
+                    showMessage(result.error || "Ошибка добавления");
+                    return;
+                }
+
+                input.value = "";
+                showMessage("Задача добавлена!");
+                await loadTasks();
+
+            } catch (error) {
+                showMessage("Не удалось добавить задачу");
+            }
+        };
+
+        loadTasks();
+    </script>
+</body>
+</html>
