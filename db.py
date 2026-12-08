@@ -1,7 +1,11 @@
 from sqlalchemy import create_engine
 from models import Base
 
-engine = create_engine("sqlite:///project.db", echo=False)
+engine = create_engine(
+    "sqlite:///project.db",
+    connect_args={"check_same_thread": False},
+    echo=False
+)
 
 
 def create_db():
