@@ -3,7 +3,6 @@ from fastapi import FastAPI, Depends
 from sqlalchemy.orm import Session
 from pydantic import BaseModel, ConfigDict, Field
 
-from models import Player
 from database import get_session
 from db import create_db
 

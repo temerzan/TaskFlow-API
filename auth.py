@@ -34,15 +34,19 @@ oauth2_scheme = OAuth2PasswordBearer(
     tokenUrl="/auth/login"
 )
 
+
 class UserCreate(BaseModel):
     username: str = Field(min_length=3, max_length=50)
     password: str = Field(min_length=8, max_length=72)
 
+
 def hash_password(password: str) -> str:
     return password_context.hash(password)
 
+
 def verify_password(password: str, hashed_password: str) -> bool:
     return password_context.verify(password, hashed_password)
+
 
 def create_access_token(data: dict) -> str:
     to_encode = data.copy()
@@ -54,6 +58,7 @@ def create_access_token(data: dict) -> str:
     to_encode.update({"exp": expire})
 
     return jwt.encode(to_encode, SECRET_KEY, algorithm=ALGORITHM)
+
 
 def get_current_user(
     token: str = Depends(oauth2_scheme),
@@ -89,6 +94,7 @@ def get_current_user(
 
     return user
 
+
 @router.post("/register", status_code=201)
 def register(
     data: UserCreate,
@@ -119,6 +125,7 @@ def register(
         "username": user.username
     }
 
+
 @router.post("/login")
 def login(
     form_data: OAuth2PasswordRequestForm = Depends(),
@@ -146,6 +153,7 @@ def login(
         "access_token": access_token,
         "token_type": "bearer"
     }
+
 
 @router.get("/me")
 def read_current_user(

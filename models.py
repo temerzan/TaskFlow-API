@@ -50,6 +50,8 @@ class Inventory(Base):
 
     player = relationship("Player", back_populates="inventory")
     item = relationship("Item", back_populates="inventory")
+
+
 class User(Base):
     __tablename__ = "users"
 

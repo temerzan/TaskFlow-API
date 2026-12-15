@@ -5,10 +5,14 @@ from fastapi import HTTPException
 from models import Player, Guild
 
 # Получить всех игроков
+
+
 def get_players(session: Session):
     return session.query(Player).all()
 
 # Получить игрока по ID
+
+
 def get_player(session: Session, player_id: int):
     player = session.get(Player, player_id)
 
@@ -21,6 +25,8 @@ def get_player(session: Session, player_id: int):
     return player
 
 # Создать игрока
+
+
 def create_player(
     session: Session,
     username: str,
@@ -61,6 +67,8 @@ def create_player(
     return player
 
 # Изменить игрока
+
+
 def update_player(
     session: Session,
     player_id: int,
@@ -101,6 +109,8 @@ def update_player(
     return player
 
 # Удалить игрока
+
+
 def delete_player(session: Session, player_id: int):
     player = get_player(session, player_id)
 
@@ -110,6 +120,8 @@ def delete_player(session: Session, player_id: int):
     return {"detail": "Игрок удалён"}
 
 # Уникальная функция: статистика проекта
+
+
 def get_statistics(session: Session):
     total_players = session.query(Player).count()
     total_guilds = session.query(Guild).count()
