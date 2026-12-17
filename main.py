@@ -53,6 +53,8 @@ create_db()
 app.include_router(auth_router)
 
 # Глобальная обработка ошибок
+
+
 @app.exception_handler(Exception)
 async def global_exception_handler(
     request: Request,
@@ -72,6 +74,8 @@ async def global_exception_handler(
     )
 
 # Схема создания игрока
+
+
 class PlayerCreate(BaseModel):
     username: str = Field(min_length=1, max_length=50)
     level: int = Field(default=1, ge=1)
@@ -79,6 +83,8 @@ class PlayerCreate(BaseModel):
     guild_id: int | None = None
 
 # Схема ответа
+
+
 class PlayerRead(BaseModel):
     id: int
     username: str
@@ -87,6 +93,7 @@ class PlayerRead(BaseModel):
     guild_id: int | None
 
     model_config = ConfigDict(from_attributes=True)
+
 
 # Разрешённые поля сортировки
 SORT_FIELDS = {
@@ -97,6 +104,8 @@ SORT_FIELDS = {
 }
 
 # Получение игроков с пагинацией и фильтрацией
+
+
 @app.get("/players", response_model=list[PlayerRead])
 def players_endpoint(
     limit: int = Query(default=20, ge=1, le=100),
@@ -125,6 +134,8 @@ def players_endpoint(
     return query.offset(offset).limit(limit).all()
 
 # Получение игрока по ID
+
+
 @app.get("/players/{player_id}", response_model=PlayerRead)
 def player_endpoint(
     player_id: int,
@@ -134,6 +145,8 @@ def player_endpoint(
     return get_player(session, player_id)
 
 # Создание игрока
+
+
 @app.post("/players", response_model=PlayerRead, status_code=201)
 def create_player_endpoint(
     data: PlayerCreate,
@@ -149,6 +162,8 @@ def create_player_endpoint(
     )
 
 # Изменение игрока
+
+
 @app.put("/players/{player_id}", response_model=PlayerRead)
 def update_player_endpoint(
     player_id: int,
@@ -166,6 +181,8 @@ def update_player_endpoint(
     )
 
 # Удаление игрока
+
+
 @app.delete("/players/{player_id}")
 def delete_player_endpoint(
     player_id: int,
@@ -175,6 +192,8 @@ def delete_player_endpoint(
     return delete_player(session, player_id)
 
 # Статистика проекта
+
+
 @app.get("/statistics")
 def statistics_endpoint(
     session: Session = Depends(get_session),
