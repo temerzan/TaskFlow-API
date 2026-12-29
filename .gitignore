@@ -8,3 +8,10 @@ __pycache__/
 *.sqlite3
 .idea/
 .vscode/
+.env
+__pycache__/
+*.log
+*.sqlite3
+tasks.db
+venv/
+.pytest_cache/
